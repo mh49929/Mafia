@@ -3,255 +3,736 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>شمارنده بدون لمس (پراکسیمیتی / دوربین سلفی)</title>
+<title>مافیا — دستیار گرداننده</title>
 <style>
-  :root{--bg:#0f111c;--card:#1a1d2e;--card2:#252940;--accent:#ffb703;--ok:#2ecc71;--bad:#e63946;--text:#f8f9fa;--muted:#9aa3b2}
+  :root{--bg:#12131f;--card:#1e2033;--card2:#292b45;--accent:#ffb703;--mafia:#e63946;--town:#2ecc71;--ind:#9b5de5;--text:#f8f9fa;--muted:#adb5bd}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;min-height:100dvh;background:radial-gradient(circle at top,#1f233a,#0b0d16);color:var(--text);
-       font-family:Tahoma,"Vazirmatn",Arial,sans-serif;padding:14px;display:flex;justify-content:center}
-  .app{width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px}
-  h1{margin:2px 0 4px;text-align:center;font-size:1.45rem;color:var(--accent)}
-  .card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 8px 24px #0006}
-  .status{font-size:0.84rem;color:var(--muted);text-align:center;line-height:1.55}
-  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:bold;margin-bottom:6px}
-  .b-ok{background:#2ecc7126;color:#72efdd}
-  .b-warn{background:#ffb70326;color:#ffd166}
-  .b-bad{background:#e6394626;color:#ff758f}
-  .counter-box{background:var(--card2);border-radius:20px;padding:22px 12px;text-align:center;border:2px solid #ffffff12;transition:border-color .15s,transform .1s}
-  .counter-box.near{border-color:var(--ok);transform:scale(1.015)}
-  .num{font-size:5.2rem;font-weight:bold;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--accent)}
-  .state-lbl{margin-top:8px;font-size:0.95rem;color:var(--muted)}
-  .meter-wrap{margin-top:12px;background:#121422;border-radius:99px;height:10px;overflow:hidden}
-  .meter{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .08s}
-  .row{display:flex;gap:8px;margin-top:10px}
-  button{border:0;border-radius:12px;padding:12px 14px;font-family:inherit;font-size:0.95rem;font-weight:bold;cursor:pointer;
-         background:var(--accent);color:#1a1a1a;flex:1;touch-action:manipulation}
-  button:active{transform:scale(.96)}
-  button.ok{background:var(--ok);color:#fff}
-  button.bad{background:var(--bad);color:#fff}
+  body{margin:0;min-height:100dvh;background:radial-gradient(circle at top,#232542,#0e0f18);color:var(--text);
+       font-family:Tahoma,"Vazirmatn",Arial,sans-serif;padding:12px;display:flex;justify-content:center}
+  .app{width:100%;max-width:480px}
+  h1{margin:4px 0 10px;text-align:center;font-size:1.65rem;color:var(--accent)}
+  .card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0006}
+  .title{font-size:1rem;font-weight:bold;margin-bottom:8px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+  .row{display:flex;gap:8px;margin-top:8px}
+  input[type=text]{flex:1;background:var(--card2);border:1px solid #ffffff20;border-radius:11px;padding:10px 12px;color:#fff;font-family:inherit;font-size:0.95rem;outline:none}
+  select{width:100%;background:var(--card2);border:1px solid #ffffff20;border-radius:10px;padding:9px 10px;color:#fff;font-family:inherit;font-size:0.9rem;outline:none}
+  button{border:0;border-radius:12px;padding:11px 14px;font-family:inherit;font-size:0.95rem;font-weight:bold;cursor:pointer;
+         background:var(--accent);color:#1a1a1a;touch-action:manipulation;transition:transform .1s}
+  button:active:not(:disabled){transform:scale(.96)}
+  button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
+  button.full{width:100%}
   button.ghost{background:#ffffff18;color:#fff}
-  button.sm{padding:8px 10px;font-size:0.84rem}
-  .ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:0.86rem;color:var(--muted)}
-  input[type=range]{flex:1;accent-color:var(--accent)}
-  video,canvas{display:none}
+  button.bad{background:var(--mafia);color:#fff}
+  button.ok{background:var(--town);color:#fff}
+  button.sm{padding:6px 10px;font-size:0.82rem;border-radius:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--card2);padding:6px 10px;border-radius:20px;font-size:0.85rem;display:inline-flex;align-items:center;gap:6px}
+  .chip span{color:var(--mafia);font-weight:bold;cursor:pointer;padding:0 3px}
+  .role-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff12;font-size:0.92rem}
+  .role-row:last-child{border-bottom:0}
+  .badge{font-size:0.72rem;padding:2px 7px;border-radius:8px;margin-right:5px}
+  .b-mafia{background:#e6394633;color:#ff758f}
+  .b-town{background:#2ecc7133;color:#72efdd}
+  .b-ind{background:#9b5de533;color:#d0a2ff}
+  .counter{display:flex;align-items:center;gap:8px}
+  .counter b{min-width:18px;text-align:center}
+  .hidden{display:none!important}
+  .reveal-box{text-align:center;padding:24px 12px;background:var(--card2);border-radius:16px;margin:10px 0}
+  .p-name{font-size:1.5rem;font-weight:bold;margin-bottom:8px}
+  .r-name{font-size:1.9rem;font-weight:bold;margin:12px 0}
+  .r-desc{font-size:0.9rem;color:var(--muted);line-height:1.5}
+  .timer-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card2);padding:10px 14px;border-radius:14px;margin-bottom:10px}
+  .t-num{font-size:1.8rem;font-weight:bold;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .t-num.low{color:var(--mafia)}
+  .p-item{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:var(--card2);border-radius:12px;margin-bottom:6px}
+  .p-item.dead{opacity:.45;text-decoration:line-through}
+  .err{color:#ff758f;font-size:0.85rem;margin-top:6px;text-align:center}
+  .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs button{flex:1;padding:9px 6px;font-size:0.84rem;min-width:95px}
+  .note-area{width:100%;min-height:80px;background:var(--card2);border:1px solid #ffffff20;border-radius:12px;padding:10px;color:#fff;font-family:inherit;font-size:0.9rem;resize:vertical}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:0.85rem;color:var(--muted);margin-bottom:4px}
+  .result-box{background:var(--card2);border-radius:14px;padding:12px;margin-top:10px;border:1px solid #ffffff1a}
+  .out-line{padding:6px 8px;border-radius:9px;background:#161829;margin-bottom:6px;font-size:0.92rem}
+  .out-line:last-child{margin-bottom:0}
+  .history-item{background:var(--card2);border-radius:12px;padding:10px;margin-top:8px;font-size:0.85rem;line-height:1.55}
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>🖐️ شمارنده بدون لمس</h1>
+  <h1>🕵️ مافیا — دستیار گرداننده</h1>
 
-  <div class="card" style="text-align:center">
-    <div id="modeBadge" class="badge b-warn">آماده شروع</div>
-    <div id="statusText" class="status">
-      دکمه «شروع» را بزنید. ابتدا سنسور مجاورت مرورگر بررسی می‌شود و در صورت نبود دسترسی در کروم، به‌طور خودکار با <b>سنسور نوری دوربین سلفی</b> (آوردن دست روی بالای گوشی) کار می‌کند.
+  <!-- PHASE 1: SETUP -->
+  <div id="setupView">
+    <div class="card">
+      <div class="title">
+        <span>۱. بازیکنان (<b id="pCount">0</b> نفر)</span>
+        <button type="button" class="sm ghost" id="addSampleBtn">+ نمونه ۷ نفره</button>
+      </div>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="نام بازیکن را بنویسید...">
+        <button type="button" id="addBtn">افزودن</button>
+      </div>
+      <div class="chips" id="playerChips"></div>
     </div>
+
+    <div class="card">
+      <div class="title">
+        <span>۲. انتخاب نقش‌ها</span>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted)">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="checkbox" id="autoBalanceChk" checked> تنظیم خودکار
+          </label>
+          <span>مجموع: <b id="rCount" style="color:var(--accent)">0</b></span>
+        </div>
+      </div>
+      <div id="roleList"></div>
+      <div class="err" id="setupErr"></div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="full ok" id="dealBtn">🎴 پخش مخفی نقش‌ها</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2: PASS & REVEAL -->
+  <div id="revealView" class="hidden">
+    <div class="card">
+      <div class="title"><span>پخش نقش (<b id="revIdx">1</b> از <b id="revTotal">0</b>)</span></div>
+      <div class="reveal-box">
+        <div style="font-size:0.9rem;color:var(--muted)">گوشی را بدهید به:</div>
+        <div class="p-name" id="revPlayerName">---</div>
+        <div id="secretArea" class="hidden">
+          <div class="r-name" id="revRoleName">---</div>
+          <div class="r-desc" id="revRoleDesc">---</div>
+        </div>
+      </div>
+      <button type="button" class="full" id="showSecretBtn">👁 نمایش نقش من</button>
+      <button type="button" class="full ok hidden" id="nextSecretBtn">✓ دیدم، نفر بعدی</button>
+    </div>
+  </div>
+
+  <!-- PHASE 3: GOD / MODERATOR BOARD -->
+  <div id="boardView" class="hidden">
+    <div class="timer-bar">
+      <div>
+        <div style="font-size:0.78rem;color:var(--muted)">تایمر صحبت / دفاعیه</div>
+        <div class="t-num" id="tDisplay">60</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="sm ghost" data-sec="30">۳۰ث</button>
+        <button type="button" class="sm ghost" data-sec="60">۶۰ث</button>
+        <button type="button" class="sm" id="tToggleBtn">▶ شروع</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabPlayers" class="sel">👥 بازیکنان</button>
+      <button type="button" id="tabNight" class="ghost">🌙 اکشن شب</button>
+      <button type="button" id="tabNotes" class="ghost">📝 یادداشت</button>
+    </div>
+
+    <div id="playersTab" class="card">
+      <div class="title">
+        <span>زنده: <b id="aliveStats">---</b></span>
+        <button type="button" class="sm ghost" id="toggleRolesBtn">👁 نمایش نقش‌ها</button>
+      </div>
+      <div id="boardList"></div>
+    </div>
+
+    <div id="nightTab" class="card hidden">
+      <div class="title">
+        <span>🌙 اکشن شب <b id="nightNum">۱</b></span>
+        <button type="button" class="sm ghost" id="clearNightBtn">پاک کردن انتخاب‌ها</button>
+      </div>
+
+      <div class="field">
+        <label>🔫 مافیا کیو زده؟</label>
+        <select id="mafiaTarget"></select>
+      </div>
+
+      <div class="field">
+        <label id="docLabel">💉 دکتر کیو نجات داده؟</label>
+        <select id="docSave"></select>
+      </div>
+
+      <div class="field">
+        <label id="sniperLabel">🎯 تک‌تیرانداز کیو زده؟</label>
+        <select id="sniperTarget"></select>
+      </div>
+
+      <div class="field" style="background:#161829;padding:10px;border-radius:12px;border:1px solid #ffffff12">
+        <label id="detLabel">🔍 استعلام کارآگاه</label>
+        <div class="row" style="margin-top:4px">
+          <select id="detTarget" style="flex:1"></select>
+          <button type="button" class="sm" id="detCheckBtn">استعلام</button>
+        </div>
+        <div id="detResult" style="font-size:0.86rem;margin-top:6px;color:var(--muted)"></div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="full" id="calcNightBtn">📊 محاسبه خروجی شب</button>
+        <button type="button" class="full ok" id="applyNightBtn" disabled>✓ اعمال خروجی و حذف نفرات</button>
+      </div>
+
+      <div class="result-box" id="nightResult">
+        <div style="font-size:0.85rem;color:var(--muted)">نتیجه نهایی شب (کسانی که بیرون می‌روند):</div>
+        <div id="nightOutLines" style="margin-top:6px">هنوز محاسبه نشده است.</div>
+      </div>
+
+      <div class="title" style="margin-top:14px"><span>تاریخچه شب‌ها</span></div>
+      <div id="nightHistory"></div>
+    </div>
+
+    <div id="notesTab" class="card hidden">
+      <div class="title"><span>یادداشت‌های گرداننده</span></div>
+      <textarea class="note-area" id="godNotes" placeholder="استعلام کارآگاه، رأی‌گیری روز، نکات مهم..."></textarea>
+    </div>
+
     <div class="row">
-      <button type="button" class="ok" id="startBtn">▶ شروع شمارش</button>
-      <button type="button" class="ghost hidden" id="stopBtn">⏸ توقف</button>
-    </div>
-  </div>
-
-  <div class="counter-box" id="counterBox">
-    <div class="num" id="countNum">0</div>
-    <div class="state-lbl" id="stateLbl">دست را از روی بالای گوشی رد کنید</div>
-    <div class="meter-wrap"><div class="meter" id="lightMeter"></div></div>
-    <div class="row" style="margin-top:16px">
-      <button type="button" class="ghost sm" id="minusBtn">-۱ دستی</button>
-      <button type="button" class="ghost sm" id="plusBtn">+۱ دستی</button>
-      <button type="button" class="bad sm" id="resetBtn">🔄 صفر کردن</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="ctrl">
-      <span>حساسیت تشخیص دست:</span>
-      <input type="range" id="sensRange" min="15" max="85" value="45">
-      <b id="sensVal" style="color:#fff">45</b>
-    </div>
-    <div class="ctrl">
-      <span>تأخیر ضد لرزش (میلی‌ثانیه):</span>
-      <input type="range" id="coolRange" min="250" max="1500" step="50" value="600">
-      <b id="coolVal" style="color:#fff">600</b>
-    </div>
-    <div class="ctrl">
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#fff">
-        <input type="checkbox" id="soundChk" checked> صدای بوق هنگام شمارش
-      </label>
-      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#fff">
-        <input type="checkbox" id="vibChk" checked> ویبره کوتاه
-      </label>
+      <button type="button" class="full bad" id="newGameBtn">🔄 بازی جدید</button>
     </div>
   </div>
 </div>
 
-<video id="camVideo" playsinline muted></video>
-<canvas id="camCanvas" width="32" height="24"></canvas>
-
 <script>
 (function(){
+  const ROLES = [
+    { id:"godfather", name:"پدرخوانده", team:"mafia", badge:"مافیا", bClass:"b-mafia", def:0,
+      desc:"رئیس مافیا. شلیک نهایی شب را تعیین می‌کند و استعلام او برای کارآگاه «شهروند» است." },
+    { id:"mafia", name:"مافیای ساده", team:"mafia", badge:"مافیا", bClass:"b-mafia", def:2,
+      desc:"شب‌ها همراه تیم مافیا بیدار می‌شود و برای حذف شهروندان هم‌فکری می‌کند." },
+    { id:"doctor", name:"دکتر", team:"town", badge:"شهروند", bClass:"b-town", def:1,
+      desc:"هر شب یک نفر را از شلیک مافیا نجات می‌دهد (خودش را فقط یک‌بار می‌تواند نجات دهد)." },
+    { id:"detective", name:"کارآگاه", team:"town", badge:"شهروند", bClass:"b-town", def:1,
+      desc:"هر شب استعلام یک بازیکن را از گرداننده می‌گیرد (به جز پدرخوانده و مستقل)." },
+    { id:"sniper", name:"تک‌تیرانداز", team:"town", badge:"شهروند", bClass:"b-town", def:1,
+      desc:"در طول بازی تیر محدود دارد؛ اگر به مافیا بزند مافیا حذف می‌شود، اگر به شهروند بزند خودش حذف می‌شود." },
+    { id:"citizen", name:"شهروند ساده", team:"town", badge:"شهروند", bClass:"b-town", def:2,
+      desc:"قابلیت شب ندارد؛ در روز با تحلیل صحبت‌ها و رأی‌گیری به شهر کمک می‌کند." }
+  ];
+
+  const SAMPLE_NAMES = ["عابس", "الناز", "نگار", "آنا", "مهدی", "سعید", "محمد"];
+  const FA_NUMS = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹","۱۰","۱۱","۱۲","۱۳","۱۴","۱۵"];
   const $ = id => document.getElementById(id);
-  let count = 0;
-  let isNear = false;
-  let lastTrigger = 0;
-  let running = false;
-  let stream = null;
-  let loopId = null;
-  let audioCtx = null;
 
-  function feedback() {
-    if ($("soundChk").checked) {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          if (!audioCtx) audioCtx = new AC();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.frequency.value = 920;
-          gain.gain.value = 0.18;
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          setTimeout(() => { try { osc.stop(); } catch(e){} }, 90);
-        }
-      } catch (e) {}
+  let players = [...SAMPLE_NAMES];
+  let roleCounts = {};
+  let autoBalance = true;
+
+  function balanceRolesForCount(n) {
+    const counts = { godfather: 0, mafia: 0, doctor: 0, detective: 0, sniper: 0, citizen: 0 };
+    if (n <= 0) return counts;
+    if (n <= 4) {
+      counts.mafia = 1;
+      counts.detective = n >= 3 ? 1 : 0;
+      counts.citizen = Math.max(0, n - counts.mafia - counts.detective);
+      return counts;
     }
-    if ($("vibChk").checked && navigator.vibrate) {
-      try { navigator.vibrate(45); } catch (e) {}
+    if (n === 5) {
+      counts.mafia = 1;
+      counts.doctor = 1;
+      counts.detective = 1;
+      counts.sniper = 1;
+      counts.citizen = 1;
+      return counts;
+    }
+    // n >= 6: keep godfather 0, doctor 1, detective 1, sniper 1, scale mafia ~1/3
+    counts.doctor = 1;
+    counts.detective = 1;
+    counts.sniper = 1;
+    counts.mafia = Math.max(2, Math.min(Math.floor(n / 3), n - 4));
+    counts.citizen = Math.max(0, n - counts.mafia - counts.doctor - counts.detective - counts.sniper);
+    return counts;
+  }
+
+  function applyAutoBalanceIfEnabled() {
+    if (autoBalance) {
+      roleCounts = balanceRolesForCount(players.length);
     }
   }
 
-  function updateCount(val) {
-    count = Math.max(0, val);
-    $("countNum").textContent = String(count);
-  }
+  roleCounts = balanceRolesForCount(players.length);
 
-  function onProximityChange(near, levelPct) {
-    if (typeof levelPct === "number") {
-      $("lightMeter").style.width = Math.min(100, Math.max(0, levelPct)) + "%";
-    }
-    const now = Date.now();
-    const cooldown = Number($("coolRange").value) || 600;
+  let assigned = [];
+  let revIndex = 0;
+  let showGodRoles = false;
+  let tSec = 60, tLeft = 60, tInt = null, audioCtx = null;
+  let nightCount = 1;
+  let nightHistory = [];
+  let lastCalculatedResult = null;
+  let docSelfSaveUsed = false;
 
-    if (near && !isNear) {
-      isNear = true;
-      $("counterBox").classList.add("near");
-      $("stateLbl").textContent = "🟢 دست تشخیص داده شد!";
-      if (now - lastTrigger >= cooldown) {
-        lastTrigger = now;
-        updateCount(count + 1);
-        feedback();
-      }
-    } else if (!near && isNear) {
-      isNear = false;
-      $("counterBox").classList.remove("near");
-      $("stateLbl").textContent = "دست را از روی بالای گوشی رد کنید";
-    }
-  }
-
-  function handleDeviceProximity(e) {
-    if (!running) return;
-    const near = (typeof e.near === "boolean") ? e.near : (e.value <= 2);
-    onProximityChange(near, near ? 100 : 10);
-  }
-
-  async function startCameraOpticalSensor() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error("مرورگر اجازه دسترسی به دوربین را نداد. فایل را با HTTPS یا localhost باز کنید.");
-    }
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 64 }, height: { ideal: 48 } },
-      audio: false
+  function bindTap(el, fn) {
+    if (!el) return;
+    let handled = false;
+    el.addEventListener("touchend", function(e) {
+      handled = true;
+      e.preventDefault();
+      fn();
+      setTimeout(() => { handled = false; }, 350);
+    }, { passive: false });
+    el.addEventListener("click", function() {
+      if (handled) return;
+      fn();
     });
-    const video = $("camVideo");
-    video.srcObject = stream;
-    await video.play();
-
-    const canvas = $("camCanvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-    $("modeBadge").className = "badge b-ok";
-    $("modeBadge").textContent = "فعال: سنسور نوری دوربین جلو";
-    $("statusText").textContent = "کف دست را از فاصله ۲ تا ۵ سانتی‌متری بالای صفحه (روی دوربین سلفی) رد کنید.";
-
-    const tick = () => {
-      if (!running) return;
-      if (video.readyState >= 2) {
-        ctx.drawImage(video, 0, 0, 32, 24);
-        const data = ctx.getImageData(0, 0, 32, 24).data;
-        let sum = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          sum += (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
-        }
-        const avgBrightness = sum / (32 * 24); // 0 (dark) .. 255 (bright)
-        const threshold = Number($("sensRange").value); // higher = triggers easier
-        const darknessPct = Math.round(((255 - avgBrightness) / 255) * 100);
-        const near = avgBrightness < threshold;
-        onProximityChange(near, darknessPct);
-      }
-      loopId = requestAnimationFrame(tick);
-    };
-    loopId = requestAnimationFrame(tick);
   }
 
-  async function startSensor() {
-    if (running) return;
-    running = true;
-    isNear = false;
-    $("startBtn").classList.add("hidden");
-    $("stopBtn").classList.remove("hidden");
+  function beep(freq, dur) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq || 880;
+      gain.gain.value = 0.2;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      setTimeout(() => { try { osc.stop(); } catch(e){} }, (dur || 0.2) * 1000);
+    } catch (e) {}
+  }
 
-    // 1. Try native browser proximity events if ever exposed
-    let nativeSupported = ("ondeviceproximity" in window) || ("onuserproximity" in window);
-    if (nativeSupported) {
-      window.addEventListener("userproximity", handleDeviceProximity);
-      window.addEventListener("deviceproximity", handleDeviceProximity);
-      $("modeBadge").className = "badge b-ok";
-      $("modeBadge").textContent = "فعال: سنسور مجاورت مستقیم";
-      $("statusText").textContent = "سنسور مجاورت مستقیم فعال شد. دست را نزدیک بالای گوشی ببرید.";
+  function renderSetup() {
+    $("pCount").textContent = String(players.length);
+    const chips = $("playerChips");
+    chips.innerHTML = "";
+    players.forEach((p, idx) => {
+      const div = document.createElement("div");
+      div.className = "chip";
+      div.innerHTML = `${p} <span>×</span>`;
+      bindTap(div.querySelector("span"), () => {
+        players.splice(idx, 1);
+        applyAutoBalanceIfEnabled();
+        renderSetup();
+      });
+      chips.appendChild(div);
+    });
+
+    const rList = $("roleList");
+    rList.innerHTML = "";
+    let totalRoles = 0;
+    ROLES.forEach(r => {
+      totalRoles += roleCounts[r.id];
+      const row = document.createElement("div");
+      row.className = "role-row";
+      row.innerHTML = `
+        <div><b>${r.name}</b><span class="badge ${r.bClass}">${r.badge}</span></div>
+        <div class="counter">
+          <button type="button" class="sm ghost minus">-</button>
+          <b>${roleCounts[r.id]}</b>
+          <button type="button" class="sm ghost plus">+</button>
+        </div>`;
+      bindTap(row.querySelector(".minus"), () => {
+        if (roleCounts[r.id] > 0) {
+          roleCounts[r.id]--;
+          autoBalance = false;
+          if ($("autoBalanceChk")) $("autoBalanceChk").checked = false;
+          renderSetup();
+        }
+      });
+      bindTap(row.querySelector(".plus"), () => {
+        roleCounts[r.id]++;
+        autoBalance = false;
+        if ($("autoBalanceChk")) $("autoBalanceChk").checked = false;
+        renderSetup();
+      });
+      rList.appendChild(row);
+    });
+    $("rCount").textContent = String(totalRoles);
+  }
+
+  function addPlayer() {
+    const inp = $("nameInput");
+    const val = inp.value.trim();
+    if (!val) return;
+    players.push(val);
+    inp.value = "";
+    applyAutoBalanceIfEnabled();
+    renderSetup();
+  }
+
+  bindTap($("addBtn"), addPlayer);
+  $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") addPlayer(); });
+
+  bindTap($("addSampleBtn"), () => {
+    players = [...SAMPLE_NAMES];
+    autoBalance = true;
+    if ($("autoBalanceChk")) $("autoBalanceChk").checked = true;
+    roleCounts = balanceRolesForCount(players.length);
+    renderSetup();
+  });
+
+  if ($("autoBalanceChk")) {
+    $("autoBalanceChk").addEventListener("change", (e) => {
+      autoBalance = Boolean(e.target.checked);
+      if (autoBalance) {
+        roleCounts = balanceRolesForCount(players.length);
+        renderSetup();
+      }
+    });
+  }
+
+  bindTap($("dealBtn"), () => {
+    const deck = [];
+    ROLES.forEach(r => {
+      for (let i = 0; i < roleCounts[r.id]; i++) deck.push(r);
+    });
+    if (players.length < 4) {
+      $("setupErr").textContent = "حداقل ۴ بازیکن لازم است.";
       return;
     }
+    if (deck.length !== players.length) {
+      $("setupErr").textContent = `تعداد نقش‌ها (${deck.length}) باید با تعداد بازیکنان (${players.length}) برابر باشد.`;
+      return;
+    }
+    $("setupErr").textContent = "";
 
-    // 2. Fallback to front camera optical proximity (works on Chrome Android)
-    try {
-      await startCameraOpticalSensor();
-    } catch (err) {
-      running = false;
-      $("startBtn").classList.remove("hidden");
-      $("stopBtn").classList.add("hidden");
-      $("modeBadge").className = "badge b-bad";
-      $("modeBadge").textContent = "خطا در دسترسی";
-      $("statusText").textContent = "مرورگر روی فایل آفلاین (file://) اجازه سنسور/دوربین نداد. برای اجرا روی گوشی، فایل را روی یک لینک HTTPS (مثل GitHub Pages یا Netlify) باز کنید یا از دکمه‌های دستی استفاده کنید.";
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+
+    assigned = players.map((name, i) => ({ name, role: deck[i], alive: true }));
+    revIndex = 0;
+    nightCount = 1;
+    nightHistory = [];
+    lastCalculatedResult = null;
+    docSelfSaveUsed = false;
+    setApplyEnabled(false);
+    $("setupView").classList.add("hidden");
+    $("revealView").classList.remove("hidden");
+    updateRevealCard();
+  });
+
+  function updateRevealCard() {
+    $("revIdx").textContent = String(revIndex + 1);
+    $("revTotal").textContent = String(assigned.length);
+    $("revPlayerName").textContent = assigned[revIndex].name;
+    $("secretArea").classList.add("hidden");
+    $("showSecretBtn").classList.remove("hidden");
+    $("nextSecretBtn").classList.add("hidden");
+  }
+
+  bindTap($("showSecretBtn"), () => {
+    const r = assigned[revIndex].role;
+    const rn = $("revRoleName");
+    rn.textContent = r.name;
+    rn.style.color = r.team === "mafia" ? "#ff758f" : (r.team === "town" ? "#2ecc71" : "#d0a2ff");
+    $("revRoleDesc").textContent = r.desc;
+    $("secretArea").classList.remove("hidden");
+    $("showSecretBtn").classList.add("hidden");
+    $("nextSecretBtn").textContent = revIndex === assigned.length - 1 ? "✓ پایان و ورود به پنل گرداننده" : "✓ دیدم، نفر بعدی";
+    $("nextSecretBtn").classList.remove("hidden");
+  });
+
+  bindTap($("nextSecretBtn"), () => {
+    revIndex++;
+    if (revIndex < assigned.length) {
+      updateRevealCard();
+    } else {
+      $("revealView").classList.add("hidden");
+      $("boardView").classList.remove("hidden");
+      showGodRoles = false;
+      renderBoard();
+      renderNightSelects();
+      renderNightHistory();
+    }
+  });
+
+  function renderBoard() {
+    const list = $("boardList");
+    list.innerHTML = "";
+    let aliveMafia = 0, aliveTown = 0;
+    assigned.forEach((p) => {
+      if (p.alive) {
+        if (p.role.team === "mafia") aliveMafia++;
+        else aliveTown++;
+      }
+      const item = document.createElement("div");
+      item.className = "p-item" + (p.alive ? "" : " dead");
+      const roleTag = showGodRoles ? `<span class="badge ${p.role.bClass}">${p.role.name}</span>` : "";
+      item.innerHTML = `
+        <div><b>${p.name}</b> ${roleTag}</div>
+        <button type="button" class="sm ${p.alive ? "bad" : "ok"}">${p.alive ? "حذف" : "بازگشت"}</button>`;
+      bindTap(item.querySelector("button"), () => {
+        p.alive = !p.alive;
+        renderBoard();
+        renderNightSelects();
+      });
+      list.appendChild(item);
+    });
+    $("aliveStats").textContent = `شهر: ${aliveTown} | مافیا: ${aliveMafia}`;
+    $("toggleRolesBtn").textContent = showGodRoles ? "🙈 مخفی کردن نقش‌ها" : "👁 نمایش نقش‌ها";
+  }
+
+  function renderNightSelects() {
+    const alive = assigned.filter(p => p.alive);
+    const docPlayer = assigned.find(p => p.role.id === "doctor");
+    const sniperPlayer = assigned.find(p => p.role.id === "sniper");
+    const detPlayer = assigned.find(p => p.role.id === "detective");
+
+    const docAlive = Boolean(docPlayer && docPlayer.alive);
+    const sniperAlive = Boolean(sniperPlayer && sniperPlayer.alive);
+    const detAlive = Boolean(detPlayer && detPlayer.alive);
+
+    $("docLabel").textContent = docPlayer ? `💉 دکتر (${docPlayer.name}) کیو نجات داده؟` : "💉 دکتر کیو نجات داده؟";
+    $("sniperLabel").textContent = sniperPlayer ? `🎯 تک‌تیرانداز (${sniperPlayer.name}) کیو زده؟` : "🎯 تک‌تیرانداز کیو زده؟";
+    $("detLabel").textContent = detPlayer ? `🔍 استعلام کارآگاه (${detPlayer.name})` : "🔍 استعلام کارآگاه";
+
+    const mafiaCandidates = alive.filter(p => p.role.team !== "mafia").map(p => p.name);
+    const docCandidates = docAlive
+      ? alive.filter(p => p.role.id !== "doctor" || !docSelfSaveUsed).map(p => p.name)
+      : [];
+    const sniperCandidates = sniperAlive ? alive.filter(p => p.role.id !== "sniper").map(p => p.name) : [];
+    const detCandidates = detAlive ? alive.filter(p => p.role.id !== "detective").map(p => p.name) : [];
+
+    const fill = (id, candidates, noneLabel, disabled, labelMap) => {
+      const sel = $(id);
+      const prev = sel.value;
+      sel.disabled = Boolean(disabled);
+      sel.innerHTML = `<option value="">${noneLabel}</option>`;
+      candidates.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = (labelMap && labelMap[name]) ? labelMap[name] : name;
+        sel.appendChild(opt);
+      });
+      if (!disabled && candidates.includes(prev)) sel.value = prev;
+      else sel.value = "";
+    };
+    fill("mafiaTarget", mafiaCandidates, "— هیچ‌کس (شلیک نشده) —", false);
+    const docLabelMap = (docAlive && docPlayer && !docSelfSaveUsed)
+      ? { [docPlayer.name]: `${docPlayer.name} (خودش — فقط ۱ بار)` }
+      : null;
+    fill("docSave", docCandidates, docAlive ? "— هیچ‌کس (سیو نشده) —" : "— خالی (دکتر بیرون رفته) —", !docAlive, docLabelMap);
+    fill("sniperTarget", sniperCandidates, sniperAlive ? "— هیچ‌کس (تیر نزده) —" : "— خالی (تیرانداز بیرون رفته) —", !sniperAlive);
+    fill("detTarget", detCandidates, detAlive ? "— انتخاب بازیکن برای استعلام —" : "— خالی (کارآگاه بیرون رفته) —", !detAlive);
+    if ($("detCheckBtn")) $("detCheckBtn").disabled = !detAlive;
+  }
+
+  function setApplyEnabled(enabled) {
+    const btn = $("applyNightBtn");
+    if (!btn) return;
+    btn.disabled = !enabled;
+  }
+
+  function invalidateNightCalc() {
+    lastCalculatedResult = null;
+    setApplyEnabled(false);
+    const out = $("nightOutLines");
+    if (out) out.innerHTML = "تغییری انجام شد؛ ابتدا «محاسبه خروجی شب» را بزنید.";
+  }
+
+  ["mafiaTarget", "docSave", "sniperTarget"].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener("change", invalidateNightCalc);
+  });
+
+  function evaluateNight() {
+    const mafiaShot = $("mafiaTarget").value;
+    const docSaved = $("docSave").value;
+    const sniperShot = $("sniperTarget").value;
+
+    const out = new Set();
+    const lines = [];
+
+    const docPlayer = assigned.find(p => p.role.id === "doctor");
+    const isSelfSave = Boolean(docSaved && docPlayer && docSaved === docPlayer.name);
+
+    if (mafiaShot) {
+      if (docSaved && docSaved === mafiaShot) {
+        lines.push(`💉 شلیک مافیا به <b>${mafiaShot}</b> با سیو دکتر${isSelfSave ? " (سیو خود — سهمیه مصرف شد)" : ""} خنثی شد.`);
+      } else {
+        out.add(mafiaShot);
+        lines.push(`🔫 شلیک مافیا: <b>${mafiaShot}</b> بیرون می‌رود.`);
+      }
+    } else {
+      lines.push("🔫 مافیا شلیکی ثبت نکرد.");
+    }
+
+    if (docSaved && docSaved !== mafiaShot) {
+      lines.push(`💉 دکتر <b>${docSaved}</b> را نجات داد${isSelfSave ? " (سیو خود — سهمیه مصرف شد)" : ""} (تارگت مافیا نبود).`);
+    }
+
+    if (sniperShot) {
+      const targetPlayer = assigned.find(p => p.name === sniperShot);
+      const sniperPlayer = assigned.find(p => p.role.id === "sniper");
+      if (targetPlayer && targetPlayer.role.team === "mafia") {
+        out.add(sniperShot);
+        lines.push(`🎯 تیرانداز به مافیا (<b>${sniperShot}</b>) زد و حذف شد.`);
+      } else {
+        const selfName = sniperPlayer ? sniperPlayer.name : "تک‌تیرانداز";
+        out.add(selfName);
+        lines.push(`🎯 تیرانداز اشتباه زد (<b>${sniperShot}</b> مافیا نبود)؛ <b>${selfName}</b> بیرون می‌رود.`);
+      }
+    } else {
+      lines.push("🎯 تک‌تیرانداز تیری نزد.");
+    }
+
+    const outArr = Array.from(out);
+    lines.push(outArr.length
+      ? `🚪 <b>خروجی نهایی شب:</b> ${outArr.join("، ")}`
+      : `🚪 <b>خروجی نهایی شب:</b> هیچ‌کس بیرون نمی‌رود.`);
+
+    $("nightOutLines").innerHTML = lines.map(l => `<div class="out-line">${l}</div>`).join("");
+    return { mafiaShot, docSaved, sniperShot, outArr, summaryHtml: lines.join("<br>") };
+  }
+
+  function renderNightHistory() {
+    const box = $("nightHistory");
+    if (!nightHistory.length) {
+      box.innerHTML = `<div style="font-size:0.84rem;color:var(--muted)">هنوز شبی ثبت نشده است.</div>`;
+      return;
+    }
+    box.innerHTML = nightHistory.map(h => `
+      <div class="history-item">
+        <b>شب ${FA_NUMS[h.night] || h.night}:</b><br>
+        ${h.summaryHtml}
+      </div>`).join("");
+  }
+
+  bindTap($("calcNightBtn"), () => {
+    lastCalculatedResult = evaluateNight();
+    setApplyEnabled(true);
+  });
+
+  bindTap($("detCheckBtn"), () => {
+    const targetName = $("detTarget").value;
+    const box = $("detResult");
+    if (!targetName) {
+      box.innerHTML = `<span style="color:#ff758f">ابتدا یک بازیکن را انتخاب کنید.</span>`;
+      return;
+    }
+    const target = assigned.find(p => p.name === targetName);
+    if (!target) return;
+    // Godfather returns negative (citizen), regular mafia returns positive (mafia)
+    const isPositive = target.role.team === "mafia" && target.role.id !== "godfather";
+    if (isPositive) {
+      box.innerHTML = `نتیجه استعلام <b>${targetName}</b>: <b style="color:#ff758f">👍 مثبت (مافیا است)</b>`;
+    } else {
+      box.innerHTML = `نتیجه استعلام <b>${targetName}</b>: <b style="color:#2ecc71">👎 منفی (شهروند است)</b>`;
+    }
+  });
+
+  if ($("detTarget")) {
+    $("detTarget").addEventListener("change", () => {
+      if ($("detResult")) $("detResult").innerHTML = "";
+    });
+  }
+
+  bindTap($("clearNightBtn"), () => {
+    $("mafiaTarget").value = "";
+    $("docSave").value = "";
+    $("sniperTarget").value = "";
+    if ($("detTarget")) $("detTarget").value = "";
+    if ($("detResult")) $("detResult").innerHTML = "";
+    if ($("detTarget")) $("detTarget").value = "";
+    if ($("detResult")) $("detResult").innerHTML = "";
+    lastCalculatedResult = null;
+    setApplyEnabled(false);
+    $("nightOutLines").innerHTML = "انتخاب‌ها پاک شد. برای اعمال، ابتدا محاسبه کنید.";
+  });
+
+  bindTap($("applyNightBtn"), () => {
+    if (!lastCalculatedResult) {
+      setApplyEnabled(false);
+      return;
+    }
+    const res = lastCalculatedResult;
+    const docPlayer = assigned.find(p => p.role.id === "doctor");
+    if (res.docSaved && docPlayer && res.docSaved === docPlayer.name) {
+      docSelfSaveUsed = true;
+    }
+    res.outArr.forEach(name => {
+      const p = assigned.find(item => item.name === name);
+      if (p) p.alive = false;
+    });
+    nightHistory.unshift({ night: nightCount, summaryHtml: res.summaryHtml });
+    nightCount++;
+    $("nightNum").textContent = FA_NUMS[nightCount] || String(nightCount);
+    $("mafiaTarget").value = "";
+    $("docSave").value = "";
+    $("sniperTarget").value = "";
+    lastCalculatedResult = null;
+    setApplyEnabled(false);
+    $("nightOutLines").innerHTML = "هنوز محاسبه نشده است.";
+    renderBoard();
+    renderNightSelects();
+    renderNightHistory();
+    switchTab("players");
+  });
+
+  bindTap($("toggleRolesBtn"), () => {
+    showGodRoles = !showGodRoles;
+    renderBoard();
+  });
+
+  function updateTimerUI() {
+    const td = $("tDisplay");
+    td.textContent = String(tLeft);
+    td.classList.toggle("low", tLeft <= 10 && tLeft > 0);
+  }
+
+  document.querySelectorAll("[data-sec]").forEach(btn => {
+    bindTap(btn, () => {
+      clearInterval(tInt); tInt = null;
+      $("tToggleBtn").textContent = "▶ شروع";
+      tSec = Number(btn.getAttribute("data-sec"));
+      tLeft = tSec;
+      updateTimerUI();
+    });
+  });
+
+  bindTap($("tToggleBtn"), () => {
+    if (tInt) {
+      clearInterval(tInt); tInt = null;
+      $("tToggleBtn").textContent = "▶ ادامه";
+    } else {
+      if (tLeft <= 0) tLeft = tSec;
+      $("tToggleBtn").textContent = "⏸ توقف";
+      tInt = setInterval(() => {
+        tLeft--;
+        updateTimerUI();
+        if (tLeft <= 3 && tLeft > 0) beep(660, 0.1);
+        if (tLeft <= 0) {
+          clearInterval(tInt); tInt = null;
+          $("tToggleBtn").textContent = "▶ شروع";
+          beep(980, 0.4);
+        }
+      }, 1000);
+    }
+  });
+
+  function switchTab(active) {
+    $("playersTab").classList.toggle("hidden", active !== "players");
+    $("nightTab").classList.toggle("hidden", active !== "night");
+    $("notesTab").classList.toggle("hidden", active !== "notes");
+    $("tabPlayers").classList.toggle("ghost", active !== "players");
+    $("tabNight").classList.toggle("ghost", active !== "night");
+    $("tabNotes").classList.toggle("ghost", active !== "notes");
+    if (active === "night") {
+      renderNightSelects();
+      setApplyEnabled(Boolean(lastCalculatedResult));
     }
   }
 
-  function stopSensor() {
-    running = false;
-    isNear = false;
-    $("counterBox").classList.remove("near");
-    $("lightMeter").style.width = "0%";
-    window.removeEventListener("userproximity", handleDeviceProximity);
-    window.removeEventListener("deviceproximity", handleDeviceProximity);
-    if (loopId) { cancelAnimationFrame(loopId); loopId = null; }
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop());
-      stream = null;
-    }
-    $("stopBtn").classList.add("hidden");
-    $("startBtn").classList.remove("hidden");
-    $("modeBadge").className = "badge b-warn";
-    $("modeBadge").textContent = "متوقف شده";
-    $("stateLbl").textContent = "دست را از روی بالای گوشی رد کنید";
-  }
+  bindTap($("tabPlayers"), () => switchTab("players"));
+  bindTap($("tabNight"), () => switchTab("night"));
+  bindTap($("tabNotes"), () => switchTab("notes"));
 
-  $("startBtn").addEventListener("click", startSensor);
-  $("stopBtn").addEventListener("click", stopSensor);
-  $("plusBtn").addEventListener("click", () => { updateCount(count + 1); feedback(); });
-  $("minusBtn").addEventListener("click", () => updateCount(count - 1));
-  $("resetBtn").addEventListener("click", () => { updateCount(0); isNear = false; });
+  bindTap($("newGameBtn"), () => {
+    clearInterval(tInt); tInt = null;
+    lastCalculatedResult = null;
+    setApplyEnabled(false);
+    switchTab("players");
+    $("boardView").classList.add("hidden");
+    $("setupView").classList.remove("hidden");
+    renderSetup();
+  });
 
-  $("sensRange").addEventListener("input", e => { $("sensVal").textContent = e.target.value; });
-  $("coolRange").addEventListener("input", e => { $("coolVal").textContent = e.target.value; });
+  renderSetup();
 })();
 </script>
 </body>
